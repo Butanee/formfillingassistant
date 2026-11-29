@@ -1,0 +1,25 @@
+# mise: 钉住 Go 版本与常用任务（Windows cmd 语法）
+[tools]
+go = "1.27.4"
+
+[tasks.dev]
+description = "开发态运行（mygo dev）"
+run = "go tool mygo dev"
+
+[tasks.build]
+description = "构建单文件 exe 到 build/"
+run = """
+if not exist build mkdir build
+go build -trimpath -ldflags "-s -w -X main.version=0.1.0" -o build/TianDanAssistant.exe .
+"""
+
+[tasks.test]
+description = "跑全部测试"
+run = "go test ./..."
+
+[tasks.fmt]
+description = "格式化 + vet"
+run = """
+gofmt -l -w .
+go vet ./...
+"""

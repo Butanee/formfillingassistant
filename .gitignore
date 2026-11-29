@@ -1,0 +1,13 @@
+# build output
+/build/
+*.exe
+
+# local store, written next to the exe
+/app_data.json
+app_data.json
+
+# Office lock files
+~$*
+
+# scratches
+/inventory_tidan_src/
