@@ -29,6 +29,10 @@ type Placeholder struct {
 type Scheme struct {
 	TemplateFiles    []string `json:"template_files"`
 	PlaceholderOrder []string `json:"placeholder_order"`
+	// OutputDir is where this scheme writes; empty falls back to the global last output folder.
+	OutputDir string `json:"output_dir,omitempty"`
+	// FolderPlaceholder names the placeholder whose value becomes a sub folder of OutputDir.
+	FolderPlaceholder string `json:"folder_placeholder,omitempty"`
 }
 
 // Settings is the config key of the store.
@@ -105,8 +109,8 @@ func Load(path string) (*Store, error) {
 }
 
 func (d *Data) ensure() {
-	if d.Version == 0 {
-		d.Version = 2
+	if d.Version < 3 {
+		d.Version = 3
 	}
 	if d.PlaceholderConfigs == nil {
 		d.PlaceholderConfigs = map[string]Placeholder{}

@@ -10,6 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"formfilling/internal/config"
+	"formfilling/internal/fill"
 )
 
 // entryTab is the 数据录入 page: pick a scheme, fill its placeholders, generate.
@@ -56,6 +57,8 @@ func (a *App) entryForm(c *ui.Context) {
 		})
 	}
 
+	ui.Text(c, "实际落盘： "+fill.Root(a.scheme, a.values(), a.outDir)).FontSize(12).TextColor(c.Theme().TextMuted)
+
 	ui.Scroll(c).Grow(1).Children(func() {
 		ui.Column(c).Gap(8).Padding(0, 4, 8, 0).Children(func() {
 			for _, f := range a.fields {
@@ -72,13 +75,7 @@ func (a *App) entryForm(c *ui.Context) {
 		}
 		ui.Text(c, dir).FontSize(12).Grow(1).Ellipsis("…")
 		if ui.Button(c, "选择…").Clicked() {
-			a.pickFolder(func(d string) {
-				a.outDir = d
-				s := a.store.Settings()
-				s.LastOutputDir = d
-				a.store.SetSettings(s)
-				_ = a.store.Save()
-			})
+			a.pickFolder(func(d string) { a.setOutputDir(d) })
 		}
 		if ui.Button(c, "打开").Clicked() {
 			if err := openFolder(a.outDir); err != nil {
@@ -148,6 +145,16 @@ func (a *App) loadScheme(name string) {
 	a.scheme = scheme
 	a.editName = name
 	a.edit = scheme
+	if scheme.OutputDir != "" {
+		a.outDir = scheme.OutputDir
+	} else if a.outDir == "" {
+		a.outDir = a.store.Settings().LastOutputDir
+	}
+	if scheme.FolderPlaceholder == "" {
+		a.folderPick = folderNone
+	} else {
+		a.folderPick = scheme.FolderPlaceholder
+	}
 	a.buildFields()
 	a.refreshHistory()
 	a.setStatus("方案「%s」： %d 个模板", name, len(scheme.TemplateFiles))

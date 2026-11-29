@@ -14,7 +14,7 @@
 ```sh
 mise install          # 装 Go 1.27.4
 mise run dev          # 开发态运行（mygo dev）
-mise run build        # 构建 build/TianDanAssistant.exe
+mise run build        # 构建 TianDanAssistant.exe（仓库根目录）
 mise run test         # 跑测试
 ```
 
@@ -25,7 +25,9 @@ mise run test         # 跑测试
 3. **配置文档模板**：选模板文件夹，扫描占位符、复制 `{占位符}` 到剪贴板、批量重命名/删除占位符、把旧格式转成 docx/xlsx、在 WPS/Word 里打开选中文档。
 4. **选项设置**：版本、配置文件位置、原项目链接。
 
-输出文件命名：`原文件名_已填充.docx`，输出到用户选的目录；已存在同名文件时先弹窗确认。
+输出文件命名：`原文件名_已填充.docx`。
+
+每个方案自带输出目录；若在「配置文档组合」里给方案选了「子目录名占位符」，生成时先在该目录下按这个占位符的填写值建子目录（非法字符换成 `_`，空值回退 `未命名_<时间戳>`），文档落进子目录。没选就不建子目录，行为与原版一致。已存在同名文件时先确认一次。
 
 配置存在 exe 同目录的 `app_data.json`（不可写时退回 `%APPDATA%\TianDanAssistant`），结构与 Python 版一致，旧配置可直接拷过来用。
 

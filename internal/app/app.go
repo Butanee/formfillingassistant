@@ -45,19 +45,20 @@ type App struct {
 	histOptions []string
 
 	// 配置文档组合
-	editName  string
-	edit      config.Scheme
-	editIdx   int
-	editList  ui.ListState
-	tplSel    ui.ListState
-	orderList ui.ListState
-	phList    ui.ListState
-	tplIdx    int
-	orderIdx  int
-	phIdx     int
-	typeIdx   int
-	typeKind  string
-	typeOpts  string
+	editName   string
+	edit       config.Scheme
+	editIdx    int
+	editList   ui.ListState
+	tplSel     ui.ListState
+	orderList  ui.ListState
+	phList     ui.ListState
+	tplIdx     int
+	orderIdx   int
+	phIdx      int
+	typeIdx    int
+	typeKind   string
+	typeOpts   string
+	folderPick string
 
 	// 配置文档模板
 	tplDir       string
@@ -276,6 +277,33 @@ func listTemplates(dir string) ([]string, error) {
 	return files, nil
 }
 
+// values collects what the entry form holds right now.
+func (a *App) values() map[string]string {
+	out := make(map[string]string, len(a.fields))
+	for _, f := range a.fields {
+		out[f.name] = f.Value()
+	}
+	return out
+}
+
+// setOutputDir gives the current scheme its own output folder and remembers it.
+func (a *App) setOutputDir(dir string) {
+	a.outDir = dir
+	settings := a.store.Settings()
+	settings.LastOutputDir = dir
+	a.store.SetSettings(settings)
+	if a.schemeName != "" {
+		scheme := a.scheme
+		scheme.OutputDir = dir
+		a.scheme = scheme
+		a.edit = scheme
+		a.store.SetScheme(a.schemeName, scheme)
+	}
+	if err := a.store.Save(); err != nil {
+		a.errorf(err)
+	}
+}
+
 // generate writes the filled documents, asking first about overwrites.
 func (a *App) generate() {
 	if a.busy {
@@ -289,15 +317,14 @@ func (a *App) generate() {
 		a.setStatus("先选择输出文件夹")
 		return
 	}
-	if existing := fill.Existing(a.scheme.TemplateFiles, a.outDir); len(existing) > 0 && len(a.overwrite) == 0 {
+	values := a.values()
+	root := fill.Root(a.scheme, values, a.outDir)
+	if existing := fill.Existing(a.scheme.TemplateFiles, root); len(existing) > 0 && len(a.overwrite) == 0 {
 		a.overwrite = existing
+		a.setStatus("「%s」里已有 %d 个同名文件", filepath.Base(root), len(existing))
 		return
 	}
 	a.overwrite = nil
-	values := map[string]string{}
-	for _, f := range a.fields {
-		values[f.name] = f.Value()
-	}
 	scheme := a.scheme
 	dir := a.outDir
 	a.busy = true
@@ -324,7 +351,7 @@ func (a *App) generate() {
 				return
 			}
 			a.refreshHistory()
-			a.setStatus("已生成 %d 份文档到 %s", len(written), dir)
+			a.setStatus("已生成 %d 份文档到 %s", len(written), root)
 		})
 	}()
 }

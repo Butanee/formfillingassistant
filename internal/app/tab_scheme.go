@@ -29,7 +29,8 @@ func (a *App) schemeTab(c *ui.Context) {
 				ui.TextInput(c, &a.editName).Grow(1)
 				if ui.Button(c, "新建").Clicked() {
 					a.editName = ""
-					a.edit = config.Scheme{}
+					a.edit = config.Scheme{OutputDir: a.store.Settings().LastOutputDir}
+					a.folderPick = folderNone
 					a.setStatus("输入方案名，加好模板后点保存")
 				}
 				if ui.PrimaryButton(c, "保存").Clicked() {
@@ -75,6 +76,19 @@ func (a *App) schemeTab(c *ui.Context) {
 			}
 
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+				ui.Text(c, "子目录名占位符").FontSize(12).TextColor(c.Theme().TextMuted)
+				options := append([]string{folderNone}, a.edit.PlaceholderOrder...)
+				if ui.Select(c, &a.folderPick, options).Width(200).Changed() {
+					if a.folderPick == folderNone {
+						a.edit.FolderPlaceholder = ""
+					} else {
+						a.edit.FolderPlaceholder = a.folderPick
+					}
+				}
+				ui.Text(c, "生成时按它的填写值建子目录").FontSize(11).TextColor(c.Theme().TextMuted)
+			})
+
+			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, "输入类型").FontSize(12).TextColor(c.Theme().TextMuted)
 				ui.Select(c, &a.typeKind, []string{"entry", "combobox", "date"}).Width(120)
 				ui.TextInput(c, &a.typeOpts).Grow(1).Placeholder("combobox 选项，用逗号分隔")
@@ -85,6 +99,9 @@ func (a *App) schemeTab(c *ui.Context) {
 		})
 	})
 }
+
+// folderNone is the select entry for "no sub folder".
+const folderNone = "（不建子目录）"
 
 func (a *App) saveEditScheme() {
 	name := strings.TrimSpace(a.editName)
