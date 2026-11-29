@@ -14,7 +14,7 @@
 ```sh
 mise install          # 装 Go 1.27.4
 mise run dev          # 开发态运行（mygo dev）
-mise run build        # 构建 TianDanAssistant.exe（仓库根目录）
+mise run build        # 构建 TianDanAssistant.exe（仓库根目录，GUI 子系统，启动不弹控制台窗口）
 mise run test         # 跑测试
 ```
 

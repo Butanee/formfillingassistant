@@ -7,8 +7,8 @@ description = "开发态运行（mygo dev）"
 run = "go tool mygo dev"
 
 [tasks.build]
-description = "构建单文件 exe 到仓库根目录"
-run = 'go build -trimpath -ldflags "-s -w -X main.version=0.1.0" -o TianDanAssistant.exe .'
+description = "构建无控制台窗口的单文件 exe 到仓库根目录"
+run = 'go build -trimpath -ldflags "-s -w -H windowsgui -X main.version=0.1.0" -o TianDanAssistant.exe .'
 
 [tasks.test]
 description = "跑全部测试"
